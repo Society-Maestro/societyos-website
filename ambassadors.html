@@ -372,6 +372,7 @@ async function loadStats(){
   else if (d.code === 'ares') gbHeld = 652;
   else if (d.code === 'healthyself') gbHeld = 16637;
   else if (d.code === 'towtheline') gbHeld = 16;
+  else if (d.code === 'rootcanal') gbHeld = 300;
   var gbEarned = Math.floor(d.earned / gbRate);
   var gbTotal = gbHeld + gbEarned;
   var goldEl = document.getElementById('sGold');
