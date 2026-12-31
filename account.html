@@ -405,6 +405,22 @@ body::after {
         <div class="conn-grid" id="connGrid"></div>
       </div>
 
+      <!-- Proof code card -->
+      <div class="card" id="proofCard" style="display:none">
+        <div class="card-title">Your Proof Code</div>
+        <div class="field">
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          </div>
+          <div class="field-body">
+            <div class="field-label">SocietyOS Proof Code</div>
+            <div class="field-value" id="proofCodeVal" style="font-family: ui-monospace, Menlo, monospace; letter-spacing: 2px; color: var(--gold);">&mdash;</div>
+            <div class="field-hint">Keep this code &mdash; you'll need it to confirm your FreeCast activation. A confirmation email has been sent.</div>
+          </div>
+        </div>
+        <button class="signout" id="copyProofBtn" style="display:block; margin-top: 14px;" onclick="copyProofCode()">Copy Code</button>
+      </div>
+
       <!-- Society Coin staking -->
       <div class="stake-card">
         <div class="stake-title">SOCIETY COIN Staking</div>
@@ -530,6 +546,14 @@ body::after {
     if (tier === 'Gold') {
       document.getElementById('ambCta').style.display = 'block';
     }
+
+    // ── Proof code (from localStorage) ──────────────────────
+    var proofCode = '';
+    try { proofCode = localStorage.getItem('sos_proof') || ''; } catch(e) {}
+    if (proofCode) {
+      document.getElementById('proofCard').style.display = 'block';
+      document.getElementById('proofCodeVal').textContent = proofCode;
+    }
   } else {
     // Not signed in — auth gate is already visible, hide content + signout
     document.getElementById('acctContent').style.display = 'none';
@@ -541,6 +565,18 @@ function signOut() {
   try { sessionStorage.removeItem('sos_member'); } catch(e) {}
   try { sessionStorage.removeItem('sos_amb_code'); } catch(e) {}
   window.location.href = 'member-signin.html';
+}
+
+function copyProofCode() {
+  var code = document.getElementById('proofCodeVal').textContent.trim();
+  if (!code || code === '\u2014') return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(function() {
+      var btn = document.getElementById('copyProofBtn');
+      btn.textContent = 'Copied \u2713';
+      setTimeout(function() { btn.textContent = 'Copy Code'; }, 2000);
+    });
+  }
 }
 </script>
 </body>

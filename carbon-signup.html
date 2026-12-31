@@ -169,7 +169,15 @@ async function recordSignup(name, email){
       if (d && d.ok) proof = d.proof || null;
     }
   } catch (e) {}
-  return proof || newCode();
+  proof = proof || newCode();
+  // Queue confirmation email via ambassador worker (Maestro cron picks it up)
+  try {
+    fetch(AMB + '/api/send-confirm', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name, proofCode: proof })
+    }).catch(function(){});
+  } catch (e) {}
+  return proof;
 }
 
 async function signup(){
@@ -184,7 +192,7 @@ async function signup(){
   const d = await r.json();
   if(!d.ok){ err.textContent = d.error === 'username already registered' ? 'This email is already registered — sign in instead, or use another email.' : (d.error || 'Signup failed'); err.style.display='block'; return; }
   try {
-    sessionStorage.setItem('sos_member', JSON.stringify({ username: email, name, token: d.token }));
+    sessionStorage.setItem('sos_member', JSON.stringify({ username: email, email, name, tier: 'Carbon', token: d.token }));
   } catch(e){}
 
   const proof = await recordSignup(name, email);

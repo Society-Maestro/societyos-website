@@ -375,20 +375,31 @@ body::after {
         </div>
         <div class="summary-row">
           <span class="summary-label">Email</span>
-          <span class="summary-value" id="sumEmail">—</span>
+          <span class="summary-value" id="sumEmail">&mdash;</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">Name</span>
-          <span class="summary-value" id="sumName">—</span>
+          <span class="summary-value" id="sumName">&mdash;</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">Member Since</span>
-          <span class="summary-value" id="sumSince">—</span>
+          <span class="summary-value" id="sumSince">&mdash;</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">Active Connections</span>
-          <span class="summary-value" id="sumActive">—</span>
+          <span class="summary-value" id="sumActive">&mdash;</span>
         </div>
+      </div>
+
+      <!-- Proof code card -->
+      <div class="summary-card" id="proofCard" style="display:none">
+        <div class="summary-title">Your Proof Code</div>
+        <div class="summary-row">
+          <span class="summary-label">SocietyOS Proof</span>
+          <span class="summary-value" id="proofCodeVal" style="font-family: ui-monospace, Menlo, monospace; letter-spacing: 2px; color: var(--gold);">&mdash;</span>
+        </div>
+        <div style="margin-top: 12px; font-size: 13px; color: var(--muted); font-style: italic;">Keep this code &mdash; you'll need it to confirm your FreeCast activation. A confirmation email is on its way.</div>
+        <button class="signout" id="copyProofBtn" style="display:block; margin-top: 14px; padding: 8px 18px;" onclick="copyProofCode()">Copy Code</button>
       </div>
 
       <!-- Quick links: tier-specific -->
@@ -557,6 +568,14 @@ body::after {
     });
     document.getElementById('quickGrid').innerHTML = qHtml;
 
+    // ── Proof code (from localStorage) ──────────────────────
+    var proofCode = '';
+    try { proofCode = localStorage.getItem('sos_proof') || ''; } catch(e) {}
+    if (proofCode) {
+      document.getElementById('proofCard').style.display = 'block';
+      document.getElementById('proofCodeVal').textContent = proofCode;
+    }
+
     // ── Gold → Ambassador CTA ────────────────────────────────
     if (tier === 'Gold') {
       document.getElementById('ambCta').style.display = 'block';
@@ -568,6 +587,17 @@ body::after {
     document.getElementById('statusDot').classList.add('off');
   }
 })();
+function copyProofCode() {
+  var code = document.getElementById('proofCodeVal').textContent.trim();
+  if (!code || code === '\u2014') return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(function() {
+      var btn = document.getElementById('copyProofBtn');
+      btn.textContent = 'Copied \u2713';
+      setTimeout(function() { btn.textContent = 'Copy Code'; }, 2000);
+    });
+  }
+}
 </script>
 </body>
 </html>

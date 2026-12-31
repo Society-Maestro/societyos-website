@@ -669,6 +669,55 @@ export default {
       return json({ ok: true, adjust: rec });
     }
 
+    // ---- POST /api/send-confirm { email, name, proofCode } — queue confirmation email for Maestro cron ----
+    // Stores a pending email in KV so Maestro's 6pm sync can pick it up and send via himalaya
+    // from hello@societyos.world. The worker can't send email itself; this is a relay point.
+    if (url.pathname === '/api/send-confirm' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const email = String(body.email || '').trim().slice(0, 120);
+      const name = String(body.name || '').trim().slice(0, 80);
+      const proofCode = String(body.proofCode || '').trim().slice(0, 40);
+      if (!email || !proofCode) return json({ ok: false, error: 'email and proofCode required' }, 400);
+      const rec = {
+        email,
+        name,
+        proofCode,
+        from: 'hello@societyos.world',
+        at: new Date().toISOString(),
+        status: 'pending',
+      };
+      await env.AMB.put('confirm:' + email.toLowerCase(), JSON.stringify(rec));
+      // Also bump a counter so Maestro can quickly check if there are pending confirms
+      const queue = await env.AMB.get('confirm-queue', 'json') || { count: 0, pending: [] };
+      queue.count = (queue.count || 0) + 1;
+      queue.pending = queue.pending.filter(p => p.email !== email.toLowerCase());
+      queue.pending.push({ email: email.toLowerCase(), name, proofCode, at: rec.at });
+      queue.pending = queue.pending.slice(-200);
+      await env.AMB.put('confirm-queue', JSON.stringify(queue));
+      return json({ ok: true, queued: true, email });
+    }
+
+    // ---- GET /api/confirm-queue?code=meastro — list pending confirmation emails (Maestro cron) ----
+    if (url.pathname === '/api/confirm-queue' && request.method === 'GET') {
+      const raw = (url.searchParams.get('code') || '').trim().toLowerCase();
+      if (raw !== 'meastro') return json({ ok: false, error: 'Forbidden' }, 403);
+      const queue = await env.AMB.get('confirm-queue', 'json') || { count: 0, pending: [] };
+      return json({ ok: true, ...queue });
+    }
+
+    // ---- POST /api/confirm-sent { code: meastro, email } — mark a confirmation email as sent ----
+    if (url.pathname === '/api/confirm-sent' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      if (String(body.code || '').trim().toLowerCase() !== 'meastro') return json({ ok: false, error: 'Forbidden' }, 403);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!email) return json({ ok: false, error: 'email required' }, 400);
+      await env.AMB.delete('confirm:' + email);
+      const queue = await env.AMB.get('confirm-queue', 'json') || { count: 0, pending: [] };
+      queue.pending = (queue.pending || []).filter(p => p.email !== email);
+      await env.AMB.put('confirm-queue', JSON.stringify(queue));
+      return json({ ok: true, sent: true, email });
+    }
+
     return json({ ok: false, error: 'Not found' }, 404);
   },
 };
