@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SocietyOS — Your Account</title>
-<meta name="description" content="Manage your SocietyOS credentials and membership.">
+<meta name="description" content="Manage your SocietyOS credentials, membership tier, and connections.">
 <meta name="theme-color" content="#05080d">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,13 +53,13 @@ body::before {
   align-items: center;
   padding: 3rem 1.25rem 4rem;
 }
-.wrap { width: 100%; max-width: 520px; }
+.wrap { width: 100%; max-width: 620px; }
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 520px;
+  max-width: 620px;
   margin-bottom: 3rem;
 }
 .brand {
@@ -68,6 +68,7 @@ body::before {
   font-weight: 600;
   letter-spacing: 2px;
   color: var(--cream);
+  text-decoration: none;
 }
 .brand span { color: var(--gold); }
 .welcome { font-size: 14px; color: var(--muted); font-style: italic; margin-top: 2px; }
@@ -100,6 +101,14 @@ body::before {
   border-radius: 16px;
   padding: 28px;
   margin-bottom: 1.5rem;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--cream);
+  margin-bottom: 1.25rem;
+  letter-spacing: .5px;
 }
 .field {
   display: flex;
@@ -160,6 +169,49 @@ body::before {
   transition: color .3s, border-color .3s;
 }
 .tier-link:hover { color: var(--gold); border-color: var(--gold); }
+/* Connection cards */
+.conn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.conn-card {
+  background: rgba(197, 160, 89, .04);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-x: clip;
+  min-width: 0;
+}
+.conn-card.active { border-color: var(--line); }
+.conn-name { font-size: 14px; color: var(--cream); font-weight: 500; }
+.conn-status {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.conn-status.on { color: #4ade80; }
+.conn-status.off { color: var(--muted); }
+.conn-status .dot { width: 7px; height: 7px; border-radius: 50%; }
+.conn-status.on .dot { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,.5); }
+.conn-status.off .dot { background: var(--muted); opacity: .4; }
+.conn-link {
+  font-size: 12px;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 1px;
+  margin-top: 2px;
+  width: fit-content;
+}
+.conn-link:hover { border-color: var(--gold); }
+/* Society Coin staking */
 .stake-card {
   background: var(--bg-card);
   border: 1px solid var(--line-soft);
@@ -187,6 +239,66 @@ body::before {
 .stake-cell-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .stake-cell-value { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--gold); }
 .stake-cell-value small { font-size: 14px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+/* Ambassador CTA */
+.amb-cta {
+  background: linear-gradient(135deg, rgba(197,160,89,.10), rgba(197,160,89,.02));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.amb-cta-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+  letter-spacing: .5px;
+}
+.amb-cta-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; font-style: italic; }
+.amb-cta-btn {
+  display: inline-block;
+  background: var(--gold);
+  color: #111;
+  border-radius: 10px;
+  padding: 13px 32px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: background .3s, transform .3s;
+}
+.amb-cta-btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+/* Auth gate */
+.auth-gate {
+  background: var(--bg-card);
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  padding: 48px 28px;
+  text-align: center;
+}
+.auth-gate .gate-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.auth-gate .gate-sub { font-size: 15px; color: var(--muted); font-style: italic; margin-bottom: 1.75rem; }
+.auth-gate .gate-btn {
+  display: inline-block;
+  background: var(--gold);
+  color: #111;
+  border-radius: 10px;
+  padding: 13px 32px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: background .3s;
+}
+.auth-gate .gate-btn:hover { background: var(--gold-light); }
 .footer { margin-top: 2.5rem; text-align: center; font-size: 13px; color: var(--muted); }
 .footer a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--line-soft); padding-bottom: 1px; }
 .footer a:hover { border-color: var(--gold); }
@@ -205,13 +317,16 @@ body::after {
   .brand { font-size: 22px; }
   .welcome { display: none; }
   .section-title { font-size: 26px; }
-  .card, .stake-card { padding: 20px 16px; }
+  .card, .stake-card, .amb-cta { padding: 20px 16px; }
   .field { gap: 10px; padding: 14px 0; }
   .field-icon { width: 36px; height: 36px; }
   .field-value { font-size: 15px; }
+  .conn-grid { grid-template-columns: 1fr; }
   .stake-grid { grid-template-columns: 1fr; }
   .stake-cell-value { font-size: 24px; }
   .signout { padding: 6px 14px; font-size: 12px; }
+  .auth-gate { padding: 32px 18px; }
+  .auth-gate .gate-title { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -223,76 +338,208 @@ body::after {
   <div class="wrap">
     <div class="header">
       <div>
-        <div class="brand">Society<span>OS</span></div>
-        <div class="welcome">Welcome, Member</div>
+        <a class="brand" href="index.html">Society<span>OS</span></a>
+        <div class="welcome" id="welcome">Member Account</div>
       </div>
-      <button class="signout" onclick="signOut()">Sign Out</button>
+      <button class="signout" id="signoutBtn" style="display:none" onclick="signOut()">Sign Out</button>
     </div>
-    <div class="section-title">Your Account</div>
-    <div class="section-sub">Manage your SocietyOS credentials and membership.</div>
-    <div class="card">
-      <div class="field">
-        <div class="field-icon">
-          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-        </div>
-        <div class="field-body">
-          <div class="field-label">Account Email</div>
-          <div class="field-value" id="email">Sign in to view</div>
-          <div class="field-hint">Primary identifier &mdash; use this to sign in on any device.</div>
-        </div>
-      </div>
-      <div class="field">
-        <div class="field-icon">
-          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 015.6 5.18 2 2 0 017.6 3h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L10 10a16 16 0 006 6l1.36-1.36a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
-        </div>
-        <div class="field-body">
-          <div class="field-label">Account Phone</div>
-          <div class="field-value" id="phone">Not set</div>
-          <div class="field-hint">Second identifier &mdash; together with email, unlocks all credentials.</div>
-        </div>
-      </div>
-      <div class="tier-row">
-        <div>
-          <div class="field-label">Membership Tier</div>
-          <div class="tier-badge">GOLD</div>
-        </div>
-        <a class="tier-link" href="membership-setup.html">Change tier &rarr;</a>
-      </div>
+
+    <!-- Auth gate: shown when not signed in -->
+    <div id="authGate" class="auth-gate">
+      <div class="gate-title">Sign in required</div>
+      <div class="gate-sub">Sign in to view your SocietyOS account, tier, and connections.</div>
+      <a class="gate-btn" href="member-signin.html">Sign In &rarr;</a>
     </div>
-    <div class="stake-card">
-      <div class="stake-title">SOCIETY COIN Staking</div>
-      <div class="stake-grid">
-        <div class="stake-cell">
-          <div class="stake-cell-label">Staked</div>
-          <div class="stake-cell-value">0<small>SOC</small></div>
+
+    <!-- Account content: shown when signed in -->
+    <div id="acctContent" style="display:none">
+      <div class="section-title">Your Account</div>
+      <div class="section-sub">Manage your SocietyOS credentials, membership, and connections.</div>
+
+      <!-- Identity card -->
+      <div class="card">
+        <div class="card-title">Identity</div>
+        <div class="field">
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          </div>
+          <div class="field-body">
+            <div class="field-label">Account Email</div>
+            <div class="field-value" id="email">—</div>
+            <div class="field-hint">Primary identifier &mdash; use this to sign in on any device.</div>
+          </div>
         </div>
-        <div class="stake-cell">
-          <div class="stake-cell-label">APR</div>
-          <div class="stake-cell-value">12.5<small>%</small></div>
+        <div class="field">
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="field-body">
+            <div class="field-label">Member Name</div>
+            <div class="field-value" id="memberName">—</div>
+            <div class="field-hint">Your display name on SocietyOS.</div>
+          </div>
         </div>
-        <div class="stake-cell">
-          <div class="stake-cell-label">Rewards</div>
-          <div class="stake-cell-value">0<small>SOC</small></div>
+        <div class="field">
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="field-body">
+            <div class="field-label">Member Since</div>
+            <div class="field-value" id="memberSince">—</div>
+            <div class="field-hint">When your SocietyOS record was created.</div>
+          </div>
         </div>
-        <div class="stake-cell">
-          <div class="stake-cell-label">NODES</div>
-          <div class="stake-cell-value">55<small>active</small></div>
+        <div class="tier-row">
+          <div>
+            <div class="field-label">Membership Tier</div>
+            <div class="tier-badge" id="tierBadge">CARBON</div>
+          </div>
+          <a class="tier-link" href="membership-setup.html">Change tier &rarr;</a>
         </div>
       </div>
-    </div>
-    <div class="footer">
-      <a href="index.html">&larr; SocietyOS</a> &nbsp;&middot;&nbsp; Questions: <a href="mailto:hello@societyos.world">hello@societyos.world</a>
+
+      <!-- Connections card -->
+      <div class="card">
+        <div class="card-title">Your Connections</div>
+        <div class="section-sub" style="margin-bottom:1.25rem">What you're connected to based on your tier.</div>
+        <div class="conn-grid" id="connGrid"></div>
+      </div>
+
+      <!-- Society Coin staking -->
+      <div class="stake-card">
+        <div class="stake-title">SOCIETY COIN Staking</div>
+        <div class="stake-grid">
+          <div class="stake-cell">
+            <div class="stake-cell-label">Staked</div>
+            <div class="stake-cell-value" id="socStaked">0<small>SOC</small></div>
+          </div>
+          <div class="stake-cell">
+            <div class="stake-cell-label">APR</div>
+            <div class="stake-cell-value">12.5<small>%</small></div>
+          </div>
+          <div class="stake-cell">
+            <div class="stake-cell-label">Rewards</div>
+            <div class="stake-cell-value" id="socRewards">0<small>SOC</small></div>
+          </div>
+          <div class="stake-cell">
+            <div class="stake-cell-label">Nodes</div>
+            <div class="stake-cell-value" id="socNodes">0<small>active</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ambassador CTA: shown only for Gold tier -->
+      <div class="amb-cta" id="ambCta" style="display:none">
+        <div class="amb-cta-title">Become an Ambassador</div>
+        <div class="amb-cta-sub">Gold members can earn $40 per referral. Get your referral code and track payouts.</div>
+        <a class="amb-cta-btn" href="ambassadors.html">Open Ambassador Portal &rarr;</a>
+      </div>
+
+      <div class="footer">
+        <a href="index.html">&larr; SocietyOS</a> &nbsp;&middot;&nbsp; <a href="dashboard.html">Command Center</a> &nbsp;&middot;&nbsp; Questions: <a href="mailto:hello@societyos.world">hello@societyos.world</a>
+      </div>
     </div>
   </div>
 </div>
 <script>
-try {
-  var member = JSON.parse(sessionStorage.getItem('sos_member') || '{}');
-  if (member.email) document.getElementById('email').textContent = member.email;
-  if (member.name) document.querySelector('.welcome').textContent = 'Welcome, ' + member.name;
-} catch(e) {}
+(function() {
+  // ── Tier definitions ──────────────────────────────────────
+  var TIERS = ['Carbon', 'Onyx', 'Gold', 'Ambassador'];
+  var tierRank = { Carbon: 0, Onyx: 1, Gold: 2, Ambassador: 3 };
+
+  // Connection definitions keyed by minimum tier rank
+  var CONNECTIONS = [
+    { key: 'freecast',  name: 'FreeCast / SocietyTV', minTier: 'Carbon',    rank: 0, link: 'https://freecast.com/societyos', external: true },
+    { key: 'silo',     name: 'Silo Custom Server',   minTier: 'Onyx',      rank: 1 },
+    { key: 'device',   name: 'Premium Device',        minTier: 'Onyx',      rank: 1 },
+    { key: 'cinematic', name: 'Cinematic Experience',  minTier: 'Gold',      rank: 2 },
+    { key: 'custom',   name: 'Custom Home Build',      minTier: 'Gold',      rank: 2 },
+    { key: 'ambassador', name: 'Ambassador Portal',   minTier: 'Ambassador', rank: 3, link: 'ambassadors.html' }
+  ];
+
+  // ── Read session ───────────────────────────────────────────
+  var member = {};
+  try { member = JSON.parse(sessionStorage.getItem('sos_member') || '{}'); } catch(e) {}
+  var ambCode = null;
+  try { ambCode = sessionStorage.getItem('sos_amb_code'); } catch(e) {}
+
+  var isAuthed = !!(member && member.token);
+  var email = member.email || (member.member && member.member.username) || member.username || '';
+  var name = member.name || (member.member && member.member.name) || (email ? email.split('@')[0] : '');
+
+  // Determine tier: Ambassador if ambCode present, else from member.tier, else default Carbon
+  var tier = 'Carbon';
+  if (ambCode) {
+    tier = 'Ambassador';
+  } else if (member.tier && tierRank.hasOwnProperty(member.tier)) {
+    tier = member.tier;
+  } else if (member.tier) {
+    // case-insensitive match
+    var cap = member.tier.charAt(0).toUpperCase() + member.tier.slice(1).toLowerCase();
+    if (tierRank.hasOwnProperty(cap)) tier = cap;
+  }
+  var myRank = tierRank[tier];
+
+  // ── Auth gate ──────────────────────────────────────────────
+  if (isAuthed) {
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('acctContent').style.display = 'block';
+    document.getElementById('signoutBtn').style.display = 'block';
+    document.getElementById('email').textContent = email || '—';
+    document.getElementById('memberName').textContent = name || '—';
+    if (member.created || member.memberSince) {
+      document.getElementById('memberSince').textContent = member.created || member.memberSince;
+    } else {
+      document.getElementById('memberSince').textContent = 'Session active';
+    }
+    if (name) document.getElementById('welcome').textContent = 'Welcome, ' + name;
+    document.getElementById('tierBadge').textContent = tier.toUpperCase();
+
+    // Society Coin — read from session if available, otherwise 0
+    var socStaked = member.socStaked || 0;
+    var socRewards = member.socRewards || 0;
+    var socNodes = member.socNodes || 0;
+    document.getElementById('socStaked').innerHTML = socStaked + '<small>SOC</small>';
+    document.getElementById('socRewards').innerHTML = socRewards + '<small>SOC</small>';
+    document.getElementById('socNodes').innerHTML = socNodes + '<small>active</small>';
+
+    // ── Render connection cards ─────────────────────────────
+    var grid = document.getElementById('connGrid');
+    var html = '';
+    CONNECTIONS.forEach(function(c) {
+      var connected = myRank >= c.rank;
+      var cls = connected ? 'conn-card active' : 'conn-card';
+      var stCls = connected ? 'conn-status on' : 'conn-status off';
+      var stText = connected ? 'Connected' : 'Locked';
+      var linkHtml = '';
+      if (connected && c.link) {
+        var ext = c.external ? ' target="_blank" rel="noopener"' : '';
+        linkHtml = '<a class="conn-link" href="' + c.link + '"' + ext + '>Open &rarr;</a>';
+      } else if (!connected) {
+        linkHtml = '<a class="conn-link" href="membership-setup.html">Upgrade &rarr;</a>';
+      }
+      html += '<div class="' + cls + '">' +
+        '<div class="conn-name">' + c.name + '</div>' +
+        '<span class="' + stCls + '"><span class="dot"></span> ' + stText + '</span>' +
+        linkHtml +
+        '</div>';
+    });
+    grid.innerHTML = html;
+
+    // ── Gold → Ambassador CTA ────────────────────────────────
+    if (tier === 'Gold') {
+      document.getElementById('ambCta').style.display = 'block';
+    }
+  } else {
+    // Not signed in — auth gate is already visible, hide content + signout
+    document.getElementById('acctContent').style.display = 'none';
+    document.getElementById('signoutBtn').style.display = 'none';
+  }
+})();
+
 function signOut() {
   try { sessionStorage.removeItem('sos_member'); } catch(e) {}
+  try { sessionStorage.removeItem('sos_amb_code'); } catch(e) {}
   window.location.href = 'member-signin.html';
 }
 </script>
