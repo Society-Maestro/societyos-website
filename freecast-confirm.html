@@ -41,6 +41,18 @@
   /* ═══ CONTAINMENT LAW — nothing escapes its box ═══ */
   html, body { overflow-x: clip; }
   .pricing-card, .selection-card, .stat, .card, .opt, .panel, .info-box, .pricing-grid, .content { overflow-x: clip; min-width: 0; }
+  /* ═══ MOBILE — tighten on small screens ═══ */
+  @media (max-width: 480px) {
+    body { padding: 20px 12px; }
+    .wrap { max-width: 100%; }
+    .card { padding: 18px 16px; }
+    .logo { font-size: 22px; }
+    h2 { font-size: 18px; }
+    .tier { padding: 12px; }
+    .tier .price { font-size: 20px; }
+    button { padding: 14px; font-size: 16px; }
+    input { padding: 14px; font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -127,7 +139,7 @@ try { fcEmail = localStorage.getItem('sos_proof_email') || ''; } catch(e){}
 function renderTrial(){
   const el = document.getElementById('trialText');
   if (TRIAL_TERMS.lengthDays && TRIAL_TERMS.includes.length) {
-    el.innerHTML = '<b>' + TRIAL_TERMS.lengthDays + ' days of Onyx, free.</b> Includes: ' + TRIAL_TERMS.includes.join(', ') + '. Upgrade to keep it — $799 first year, renews $499/yr.';
+    el.innerHTML = '<b>' + TRIAL_TERMS.lengthDays + ' days of Onyx, free.</b> Includes: ' + TRIAL_TERMS.includes.join(', ') + '. Upgrade to keep it — $499 device, then $399/yr.';
   } else {
     el.textContent = 'Your confirmation is recorded. The free Onyx trial terms (how long and what it includes) are being finalised — SocietyOS will email them to the address you signed up with.';
   }

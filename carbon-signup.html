@@ -44,6 +44,19 @@
   /* ═══ CONTAINMENT LAW — nothing escapes its box ═══ */
   html, body { overflow-x: clip; }
   .pricing-card, .selection-card, .stat, .card, .opt, .panel, .info-box, .pricing-grid, .content { overflow-x: clip; min-width: 0; }
+  /* ═══ MOBILE — tighten on small screens ═══ */
+  @media (max-width: 480px) {
+    body { padding: 20px 12px; }
+    .wrap { max-width: 100%; }
+    .card { padding: 18px 16px; }
+    .logo { font-size: 22px; }
+    h2 { font-size: 18px; }
+    .tier { padding: 12px; }
+    .tier .price { font-size: 20px; }
+    .proof .code { font-size: 20px; letter-spacing: 2px; }
+    button { padding: 14px; font-size: 16px; }
+    input { padding: 14px; font-size: 16px; }
+  }
 </style>
 </head>
 <body>
