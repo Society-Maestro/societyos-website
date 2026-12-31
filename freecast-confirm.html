@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocietyOS — Confirm your FreeCast signup</title>
+<meta name="description" content="Confirm you activated FreeCast at freecast.com/societyos to complete your SocietyOS Carbon signup.">
+<style>
+  :root{ --fg:#f0f0f5; --mut:#b0b8c8; --gold:#c5a059; --bd:rgba(255,255,255,0.06); --card:#152a45; --bg:#0d1f2d; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{background:var(--bg);color:var(--fg);padding:32px 16px;line-height:1.5}
+  .wrap{max-width:460px;margin:0 auto}
+  .logo{text-align:center;font-size:26px;font-weight:800;letter-spacing:3px;margin-bottom:4px}
+  .logo span{color:var(--gold)}
+  .tag{text-align:center;color:var(--mut);font-size:14px;margin-bottom:24px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px}
+  label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px;letter-spacing:1px;text-transform:uppercase}
+  input{width:100%;background:#0f0f14;border:1px solid var(--bd);color:var(--fg);border-radius:9px;padding:12px 14px;font-size:15px}
+  button{background:var(--gold);color:#111;border:none;border-radius:9px;padding:13px;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:20px}
+  .err{color:#e26a6a;font-size:13px;margin-top:10px;display:none}
+  .hidden{display:none}
+  h2{font-size:20px;margin-bottom:6px}
+  .step{font-size:13px;color:var(--mut);margin-bottom:14px}
+  .success-box{background:rgba(121,201,140,.08);border:1px solid #79c98c;border-radius:12px;padding:16px;margin-top:14px;text-align:center}
+  .success-box a{color:var(--gold);font-weight:700;font-size:16px;text-decoration:none}
+  .success-box p{font-size:13px;color:var(--mut);margin-top:8px}
+  .ok{color:#79c98c;font-size:14px;margin-top:10px}
+  .btn-gold{display:block;text-align:center;background:var(--gold);color:#111;border-radius:9px;padding:13px;font-weight:800;font-size:15px;text-decoration:none;margin-top:14px}
+  .foot{font-size:11px;color:var(--mut);text-align:center;margin-top:14px}
+  .tier{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:10px;background:#0f1c2e}
+  .tier .name{font-weight:800;letter-spacing:1px;font-size:14px}
+  .tier .price{font-size:22px;font-weight:800;color:var(--gold);margin:2px 0}
+  .tier .price small{font-size:12px;color:var(--mut);font-weight:500}
+  .tier ul{list-style:none;margin:8px 0 4px;font-size:13px;color:var(--mut)}
+  .tier li::before{content:"✓ ";color:var(--gold)}
+  .tier a{display:block;text-align:center;background:var(--gold);color:#111;border-radius:8px;padding:10px;font-weight:800;font-size:13px;text-decoration:none;margin-top:8px}
+  .trial{border:1px solid var(--gold);border-radius:12px;padding:14px;margin-top:18px;background:rgba(197,160,89,.08)}
+  .trial h3{font-size:15px;margin-bottom:4px}
+  .trial p{font-size:13px;color:var(--mut)}
+  .muted{font-size:12px;color:var(--mut);margin-top:10px}
+  /* ═══ CONTAINMENT LAW — nothing escapes its box ═══ */
+  html, body { overflow-x: clip; }
+  .pricing-card, .selection-card, .stat, .card, .opt, .panel, .info-box, .pricing-grid, .content { overflow-x: clip; min-width: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">Society<span>OS</span></div>
+  <div class="tag">Confirm your FreeCast signup · Finish your Carbon account</div>
+
+  <div class="card">
+    <div id="confirm">
+      <h2>Did you activate FreeCast?</h2>
+      <div class="step">SocietyOS sent you to <b>freecast.com/societyos</b>. Once your FreeCast account is created there, confirm it here with the proof code from your signup screen.</div>
+
+      <div class="success-box">
+        <a href="https://freecast.com/societyos" target="_blank" rel="noopener">Not yet? Activate FreeCast → freecast.com/societyos</a>
+        <p>Free to register · no credit card required · 90 days of Value Channels</p>
+      </div>
+
+      <label>Your proof code</label>
+      <input id="proof" placeholder="SOS-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:2px">
+      <label>Email you used at FreeCast (optional)</label>
+      <input id="fcEmail" type="email" placeholder="you@example.com" autocomplete="email">
+      <button onclick="confirmSignup()">I activated FreeCast — confirm my signup ✓</button>
+      <div class="err" id="err"></div>
+      <div class="muted">Lost your code? Email <a href="mailto:hello@societyos.world" style="color:var(--gold)">hello@societyos.world</a> with the email you signed up with.</div>
+    </div>
+
+    <div id="done" class="hidden">
+      <h2>You're confirmed ✓</h2>
+      <div class="step" id="doneLine">Your FreeCast activation is recorded against your SocietyOS Carbon signup.</div>
+      <div class="check ok" id="doneDetail"></div>
+
+      <div class="trial" id="trialBox">
+        <h3>Free Onyx trial</h3>
+        <p id="trialText"></p>
+      </div>
+
+      <div class="upsell" style="margin-top:20px">
+        <h3 style="font-size:15px;margin-bottom:4px">Upgrade when you're ready</h3>
+        <div style="font-size:12px;color:var(--mut)">Carbon is free and includes Society TV powered by FreeCast. Onyx and Gold add the hardware and VIP support.</div>
+
+        <div class="tier">
+          <div class="name">ONYX</div>
+          <div class="price">$799 <small>first year · renews $499/yr</small></div>
+          <ul>
+            <li>Umbrel Home + 1 TB storage included</li>
+            <li>VIP support</li>
+            <li>Everything in Carbon</li>
+          </ul>
+          <a href="https://buy.stripe.com/4gM28q0Ho7UNglM5Kk53O03" target="_blank" rel="noopener">Choose Onyx →</a>
+        </div>
+
+        <div class="tier">
+          <div class="name">GOLD</div>
+          <div class="price">$1,299 <small>first year · renews $399/yr</small></div>
+          <ul>
+            <li>Umbrel Pro + 2 TB storage included</li>
+            <li>Everything in Onyx</li>
+          </ul>
+          <a href="https://buy.stripe.com/4gM4gy89Qa2V0mOdcM53O04" target="_blank" rel="noopener">Choose Gold →</a>
+        </div>
+      </div>
+
+      <div class="foot"><a href="index.html" style="color:var(--gold)">← SocietyOS</a> · Terms apply — see <a href="terms.html" style="color:var(--gold)">terms.html</a></div>
+    </div>
+  </div>
+  <div class="foot">SocietyOS · Questions: hello@societyos.world</div>
+</div>
+<script>
+const AMB = 'https://societyos-ambassador.societyos.workers.dev';
+// Free Onyx trial terms are Brandon's call. Set lengthDays / includes here when defined;
+// while null the page says the terms are being finalised instead of promising one.
+const TRIAL_TERMS = { lengthDays: null, includes: [] };
+
+const params = new URLSearchParams(window.location.search);
+let proof = params.get('code') || '';
+try { if (!proof) proof = localStorage.getItem('sos_proof') || ''; } catch(e){}
+document.getElementById('proof').value = proof;
+let fcEmail = '';
+try { fcEmail = localStorage.getItem('sos_proof_email') || ''; } catch(e){}
+
+function renderTrial(){
+  const el = document.getElementById('trialText');
+  if (TRIAL_TERMS.lengthDays && TRIAL_TERMS.includes.length) {
+    el.innerHTML = '<b>' + TRIAL_TERMS.lengthDays + ' days of Onyx, free.</b> Includes: ' + TRIAL_TERMS.includes.join(', ') + '. Upgrade to keep it — $799 first year, renews $499/yr.';
+  } else {
+    el.textContent = 'Your confirmation is recorded. The free Onyx trial terms (how long and what it includes) are being finalised — SocietyOS will email them to the address you signed up with.';
+  }
+}
+
+async function confirmSignup(){
+  const code = document.getElementById('proof').value.trim();
+  const em = document.getElementById('fcEmail').value.trim();
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  if (!code) { err.textContent = 'Enter your proof code.'; err.style.display = 'block'; return; }
+  try {
+    const r = await fetch(AMB + '/api/freecast/confirm', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ proof: code, freecastEmail: em })
+    });
+    const d = await r.json();
+    if (!d.ok) { err.textContent = d.error || 'Could not confirm. Please try again.'; err.style.display = 'block'; return; }
+    showDone(d);
+  } catch (e) {
+    err.textContent = 'Network error — check your connection and try again.';
+    err.style.display = 'block';
+  }
+}
+
+function showDone(d){
+  document.getElementById('confirm').classList.add('hidden');
+  document.getElementById('done').classList.remove('hidden');
+  const who = d.name ? ' for ' + d.name : '';
+  const ref = d.referrer && d.referrer !== 'direct' ? ' · referred by ' + d.referrer : '';
+  document.getElementById('doneLine').textContent = 'Your FreeCast activation' + who + ' is recorded against your SocietyOS Carbon signup' + ref + '.';
+  document.getElementById('doneDetail').textContent = '✓ Confirmed ' + new Date(d.at || Date.now()).toLocaleString() + ' — proof ' + document.getElementById('proof').value.trim().toUpperCase();
+  renderTrial();
+}
+
+renderTrial();
+// If the visitor came back with a code in the URL, prefill only — they still tap confirm.
+</script>
+</body>
+</html>

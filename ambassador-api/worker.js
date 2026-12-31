@@ -32,6 +32,7 @@ export default {
       'ares':        { name: 'Ares', tier: 'Gold Ambassador', nodes: 1, perRef: 40 },
       'sam':         { name: 'Sam', tier: 'Gold Ambassador', nodes: 1, perRef: 40 },
       'towtheline':  { name: 'Traci Navara', tier: 'Gold Ambassador', nodes: 1, perRef: 40 },
+      'rootcanal':   { name: 'Dr. Robert Casper', tier: 'Gold Ambassador', nodes: 1, perRef: 40 },
       'meastro':     { name: 'SOSMaestro', tier: 'Admin Ambassador', nodes: 3, perRef: 40 },
     };
 
@@ -261,6 +262,20 @@ export default {
       }
     }
 
+    // ---- FreeCast proof code ----
+    // FreeCast's co-branded offer (freecast.com/societyos) has no return URL or webhook, so each
+    // Carbon signup gets a signed-looking one-time proof code we issue. The visitor carries it to
+    // the confirmation page after activating FreeCast; the ledger entry is then marked self_confirmed.
+    function makeProof() {
+      const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const buf = new Uint8Array(8);
+      crypto.getRandomValues(buf);
+      let s = '';
+      for (let i = 0; i < 8; i++) s += alphabet[buf[i] % alphabet.length];
+      return 'SOS-' + s.slice(0, 4) + '-' + s.slice(4);
+    }
+    const normProof = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
     // ---- POST /api/scan { code, type } — QR/link scan + Carbon-signup tracking ----
     if (url.pathname === '/api/scan' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
@@ -269,32 +284,105 @@ export default {
       const type = body.type === 'carbon-signup' ? 'carbon-signup' : body.type === 'tier-signup' ? 'tier-signup' : 'scan';
       const cnt = ((await env.AMB.get(type + ':' + raw)) || 0) + 1;
       await env.AMB.put(type + ':' + raw, cnt);
+      let proof = null;
       // Signup ledger entry (carbon free OR paid tier signups): who, email, when, referred-by
       if (type === 'carbon-signup' || type === 'tier-signup') {
         const ledger = await env.AMB.get('signups', 'json') || { count: 0, log: [] };
-        ledger.count = (ledger.count || 0) + 1;
-        ledger.log.unshift({ code: raw, email: String(body.email || '').slice(0, 120), name: String(body.name || '').slice(0, 80), at: new Date().toISOString(), tier: body.tier || (type === 'tier-signup' ? 'Paid Tier' : 'Carbon Free'), tierId: String(body.tierId || '').slice(0, 60), refCode: String(body.refCode || '').slice(0, 40), event: String(body.event || '').slice(0, 40) });
+        const email = String(body.email || '').slice(0, 120);
+        // A repeat signup with the same email reuses the existing proof code instead of duplicating the row.
+        const existing = ledger.log.find(s => s.email && email && s.email.toLowerCase() === email.toLowerCase() && s.tier === (body.tier || (type === 'tier-signup' ? 'Paid Tier' : 'Carbon Free')));
+        if (existing && existing.proof) {
+          proof = existing.proof;
+          existing.lastSeen = new Date().toISOString();
+          existing.code = raw;
+        } else {
+          proof = makeProof();
+          ledger.count = (ledger.count || 0) + 1;
+          ledger.log.unshift({ code: raw, email, name: String(body.name || '').slice(0, 80), at: new Date().toISOString(), tier: body.tier || (type === 'tier-signup' ? 'Paid Tier' : 'Carbon Free'), tierId: String(body.tierId || '').slice(0, 60), refCode: String(body.refCode || '').slice(0, 40), event: String(body.event || '').slice(0, 40), proof, freecast: 'pending' });
+        }
         ledger.log = ledger.log.slice(0, 500);
         await env.AMB.put('signups', JSON.stringify(ledger));
       }
-      return json({ ok: true, type, count: cnt });
+      return json({ ok: true, type, count: cnt, proof });
+    }
+
+    // ---- GET /api/freecast/status?proof= — has this proof code been confirmed? ----
+    if (url.pathname === '/api/freecast/status' && request.method === 'GET') {
+      const want = normProof(url.searchParams.get('proof'));
+      if (!want) return json({ ok: false, error: 'proof required' }, 400);
+      const ledger = await env.AMB.get('signups', 'json') || { count: 0, log: [] };
+      const hit = ledger.log.find(s => s.proof && normProof(s.proof) === want);
+      if (!hit) return json({ ok: false, error: 'Code not recognized' }, 404);
+      return json({ ok: true, status: hit.freecastStatus || (hit.freecast && hit.freecast !== 'pending' ? hit.freecast : 'pending'), name: hit.name || '', referrer: hit.code || '', tier: hit.tier || '' });
+    }
+
+    // ---- POST /api/freecast/confirm { proof, freecastEmail } — visitor confirms FreeCast activation ----
+    // This is a self-attestation (the visitor says they activated at freecast.com/societyos); it is
+    // labelled as such in the ledger until FreeCast gives us a way to cross-check it.
+    if (url.pathname === '/api/freecast/confirm' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const want = normProof(body.proof);
+      if (!want) return json({ ok: false, error: 'Enter your SocietyOS proof code.' }, 400);
+      const ledger = await env.AMB.get('signups', 'json') || { count: 0, log: [] };
+      const hit = ledger.log.find(s => s.proof && normProof(s.proof) === want);
+      if (!hit) return json({ ok: false, error: 'That code is not on the signup ledger. Check it for typos or contact hello@societyos.world.' }, 404);
+      const at = new Date().toISOString();
+      if (!hit.freecastStatus) {
+        hit.freecastStatus = 'self_confirmed';
+        hit.freecastEmail = String(body.freecastEmail || '').trim().slice(0, 120);
+        hit.freecastConfirmedAt = at;
+        await env.AMB.put('signups', JSON.stringify(ledger));
+        if (hit.code && ROSTER[hit.code]) {
+          const c = (Number(await env.AMB.get('freecast-confirm:' + hit.code)) || 0) + 1;
+          await env.AMB.put('freecast-confirm:' + hit.code, c);
+        }
+      }
+      return json({ ok: true, status: hit.freecastStatus || hit.freecast, name: hit.name || '', email: hit.email || '', referrer: hit.code || '', at: hit.freecastConfirmedAt || at });
+    }
+
+    // ---- POST /api/freecast/verify { adminKey, proof, status } — manual FreeCast cross-check ----
+    // status: 'verified' (confirmed against a FreeCast report/email) | 'rejected' | 'self_confirmed'
+    if (url.pathname === '/api/freecast/verify' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      if (body.adminKey !== env.ADMIN_KEY) return json({ ok: false, error: 'Forbidden' }, 403);
+      const want = normProof(body.proof);
+      const status = ['verified', 'rejected', 'self_confirmed'].includes(body.status) ? body.status : null;
+      if (!want || !status) return json({ ok: false, error: 'proof and status required' }, 400);
+      const ledger = await env.AMB.get('signups', 'json') || { count: 0, log: [] };
+      const hit = ledger.log.find(s => s.proof && normProof(s.proof) === want);
+      if (!hit) return json({ ok: false, error: 'Code not recognized' }, 404);
+      hit.freecastStatus = status;
+      hit.freecastVerifiedAt = new Date().toISOString();
+      await env.AMB.put('signups', JSON.stringify(ledger));
+      return json({ ok: true, proof: hit.proof, status });
     }
 
     // ---- POST /api/signup { email, name, tier } — general signup ledger (any tier) ----
     if (url.pathname === '/api/signup' && request.method === 'POST') {
       const body = await request.json().catch(() => ({}));
       const ledger = await env.AMB.get('signups', 'json') || { count: 0, log: [] };
-      ledger.count = (ledger.count || 0) + 1;
-      ledger.log.unshift({
-        code: String(body.code || 'direct').slice(0, 40).toLowerCase(),
-        email: String(body.email || '').slice(0, 120),
-        name: String(body.name || '').slice(0, 80),
-        tier: String(body.tier || 'Carbon Free').slice(0, 40),
-        at: new Date().toISOString(),
-      });
+      const email = String(body.email || '').slice(0, 120);
+      const tier = String(body.tier || 'Carbon Free').slice(0, 40);
+      const existing = ledger.log.find(s => s.email && email && s.email.toLowerCase() === email.toLowerCase() && s.tier === tier);
+      let proof;
+      if (existing && existing.proof) {
+        proof = existing.proof;
+      } else {
+        proof = makeProof();
+        ledger.count = (ledger.count || 0) + 1;
+        ledger.log.unshift({
+          code: String(body.code || 'direct').slice(0, 40).toLowerCase(),
+          email,
+          name: String(body.name || '').slice(0, 80),
+          tier,
+          at: new Date().toISOString(),
+          proof,
+          freecast: 'pending',
+        });
+      }
       ledger.log = ledger.log.slice(0, 500);
       await env.AMB.put('signups', JSON.stringify(ledger));
-      return json({ ok: true, total: ledger.count });
+      return json({ ok: true, total: ledger.count, proof });
     }
 
     // ---- GET /api/signups?code= — signup ledger (meastro: all; others: their own) ----

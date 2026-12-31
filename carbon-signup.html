@@ -25,6 +25,22 @@
   .success-box p{font-size:13px;color:var(--mut);margin-top:8px}
   .check{color:#79c98c;font-size:14px;margin-top:10px}
   .foot{font-size:11px;color:var(--mut);text-align:center;margin-top:14px}
+  .proof{margin-top:16px;background:#0f0f14;border:1px dashed var(--gold);border-radius:10px;padding:14px;text-align:center}
+  .proof .label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+  .proof .code{font-size:24px;font-weight:800;letter-spacing:3px;color:var(--gold);margin:6px 0;font-family:ui-monospace,Menlo,monospace;user-select:all}
+  .proof .hint{font-size:12px;color:var(--mut)}
+  .btn-gold{display:block;text-align:center;background:var(--gold);color:#111;border-radius:9px;padding:13px;font-weight:800;font-size:15px;text-decoration:none;margin-top:14px}
+  .btn-ghost{display:block;text-align:center;border:1px solid var(--gold);color:var(--gold);border-radius:9px;padding:11px;font-weight:700;font-size:14px;text-decoration:none;margin-top:10px}
+  .upsell{margin-top:22px}
+  .upsell h3{font-size:15px;letter-spacing:.5px;margin-bottom:4px}
+  .upsell .sub{font-size:12px;color:var(--mut);margin-bottom:12px}
+  .tier{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:10px;background:#0f1c2e}
+  .tier .name{font-weight:800;letter-spacing:1px;font-size:14px}
+  .tier .price{font-size:22px;font-weight:800;color:var(--gold);margin:2px 0}
+  .tier .price small{font-size:12px;color:var(--mut);font-weight:500}
+  .tier ul{list-style:none;margin:8px 0 4px;font-size:13px;color:var(--mut)}
+  .tier li::before{content:"✓ ";color:var(--gold)}
+  .tier a{display:block;text-align:center;background:var(--gold);color:#111;border-radius:8px;padding:10px;font-weight:800;font-size:13px;text-decoration:none;margin-top:8px}
   /* ═══ CONTAINMENT LAW — nothing escapes its box ═══ */
   html, body { overflow-x: clip; }
   .pricing-card, .selection-card, .stat, .card, .opt, .panel, .info-box, .pricing-grid, .content { overflow-x: clip; min-width: 0; }
@@ -38,7 +54,7 @@
   <div class="card">
     <div id="form">
       <h2>Create your SocietyOS account</h2>
-      <div class="step">Step 1 of 2 — create your SocietyOS record. Step 2 unlocks your FreeCast activation link.</div>
+      <div class="step">Step 1 of 3 — create your SocietyOS record. Step 2 activates FreeCast. Step 3 confirms it and unlocks Onyx.</div>
       <label>Full Name</label>
       <input autocapitalize="none" autocorrect="off" spellcheck="false" id="name" placeholder="Your name" autocomplete="name">
       <label>Email</label>
@@ -51,12 +67,50 @@
 
     <div id="done" class="hidden">
       <h2>Welcome to SocietyOS ✓</h2>
-      <div class="step">Your SocietyOS account is recorded. Step 2 — activate your free FreeCast experience:</div>
+      <div class="step">Your SocietyOS account is recorded. <b>Two quick steps left</b> — activate FreeCast, then come back and confirm it to unlock your Onyx options.</div>
+
       <div class="success-box">
-        <a href="https://freecast.com/societyos" target="_blank" rel="noopener">Activate FreeCast → freecast.com/societyos</a>
-        <p>Free to register · no credit card required · 500+ channels, 500K+ movies &amp; shows</p>
+        <a href="https://freecast.com/societyos" target="_blank" rel="noopener">1. Activate FreeCast → freecast.com/societyos</a>
+        <p>Free to register · no credit card required · 500+ channels, 500K+ movies &amp; shows · 90 days of Value Channels</p>
       </div>
+
+      <div class="proof">
+        <div class="label">Your SocietyOS proof code</div>
+        <div class="code" id="proofCode">SOS-••••-••••</div>
+        <div class="hint">Keep this code. You'll enter it on the confirmation page after activating FreeCast.</div>
+      </div>
+
+      <a class="btn-gold" id="confirmLink" href="freecast-confirm.html">2. I activated FreeCast → Confirm &amp; claim</a>
+      <a class="btn-ghost" id="copyLink" href="#" onclick="copyProof();return false;">Copy my proof code</a>
+
       <div class="check">✓ Your account is saved — you're on the SocietyOS member record</div>
+
+      <div class="upsell">
+        <h3>After Carbon — upgrade to Onyx or Gold</h3>
+        <div class="sub">Carbon is free and includes Society TV powered by FreeCast. Onyx adds the Umbrel Home and VIP support; Gold adds the Umbrel Pro and a 2 TB drive.</div>
+
+        <div class="tier">
+          <div class="name">ONYX</div>
+          <div class="price">$799 <small>first year · renews $499/yr</small></div>
+          <ul>
+            <li>Umbrel Home + 1 TB storage included</li>
+            <li>VIP support</li>
+            <li>Everything in Carbon</li>
+          </ul>
+          <a href="https://buy.stripe.com/4gM28q0Ho7UNglM5Kk53O03" target="_blank" rel="noopener">Choose Onyx →</a>
+        </div>
+
+        <div class="tier">
+          <div class="name">GOLD</div>
+          <div class="price">$1,299 <small>first year · renews $399/yr</small></div>
+          <ul>
+            <li>Umbrel Pro + 2 TB storage included</li>
+            <li>Everything in Onyx</li>
+          </ul>
+          <a href="https://buy.stripe.com/4gM4gy89Qa2V0mOdcM53O04" target="_blank" rel="noopener">Choose Gold →</a>
+        </div>
+      </div>
+
       <div class="foot">SocietyOS will return in 2027 with the full membership lineup. <a href="index.html" style="color:var(--gold)">See the teaser</a>.</div>
     </div>
   </div>
@@ -64,6 +118,44 @@
 </div>
 <script>
 const API = 'https://societyos-device-link.societyos.workers.dev';
+const AMB = 'https://societyos-ambassador.societyos.workers.dev';
+const params = new URLSearchParams(window.location.search);
+const REF = (params.get('ref') || '').trim();
+
+function newCode(){
+  const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const b = new Uint8Array(8);
+  (window.crypto || window.msCrypto).getRandomValues(b);
+  let s = '';
+  for (let i = 0; i < 8; i++) s += a[b[i] % a.length];
+  return 'SOS-' + s.slice(0, 4) + '-' + s.slice(4);
+}
+
+async function recordSignup(name, email){
+  // Ambassador ref → existing /api/scan carbon-signup ledger. No ref → /api/signup general ledger.
+  // Either way the worker returns a proof code tied to this signup record.
+  let proof = null;
+  try {
+    if (REF && /^[A-Za-z0-9_-]{1,64}$/.test(REF)) {
+      const r = await fetch(AMB + '/api/scan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: REF, type: 'carbon-signup', email, name, tier: 'Carbon Free', event: 'avengers-doomsday' })
+      });
+      const d = await r.json();
+      if (d && d.ok) proof = d.proof || null;
+    }
+    if (!proof) {
+      const r = await fetch(AMB + '/api/signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name, tier: 'Carbon Free', code: REF || 'direct' })
+      });
+      const d = await r.json();
+      if (d && d.ok) proof = d.proof || null;
+    }
+  } catch (e) {}
+  return proof || newCode();
+}
+
 async function signup(){
   const name = document.getElementById('name').value.trim();
   const email = document.getElementById('email').value.trim();
@@ -77,16 +169,25 @@ async function signup(){
   if(!d.ok){ err.textContent = d.error === 'username already registered' ? 'This email is already registered — sign in instead, or use another email.' : (d.error || 'Signup failed'); err.style.display='block'; return; }
   try {
     sessionStorage.setItem('sos_member', JSON.stringify({ username: email, name, token: d.token }));
-    var ref = new URLSearchParams(window.location.search).get('ref');
-    if (ref && /^[A-Za-z0-9_-]{1,64}$/.test(ref)) {
-      fetch('https://societyos-ambassador.societyos.workers.dev/api/scan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: ref, type: 'carbon-signup', email: email, name: name, tier: 'Carbon Free', event: 'avengers-doomsday' })
-      }).catch(function(){});
-    }
   } catch(e){}
+
+  const proof = await recordSignup(name, email);
+  try {
+    localStorage.setItem('sos_proof', proof);
+    localStorage.setItem('sos_proof_email', email);
+    localStorage.setItem('sos_proof_ref', REF || '');
+  } catch(e){}
+
+  document.getElementById('proofCode').textContent = proof;
+  document.getElementById('confirmLink').href = 'freecast-confirm.html?code=' + encodeURIComponent(proof);
   document.getElementById('form').classList.add('hidden');
   document.getElementById('done').classList.remove('hidden');
+}
+
+function copyProof(){
+  const code = document.getElementById('proofCode').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(function(){ document.getElementById('copyLink').textContent = 'Copied ✓'; });
+  return false;
 }
 </script>
 </body>
