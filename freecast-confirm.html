@@ -83,10 +83,11 @@
 
         <div class="tier">
           <div class="name">ONYX</div>
-          <div class="price">$799 <small>first year · renews $499/yr</small></div>
+          <div class="price">$499 <small>device · then $399/yr</small></div>
           <ul>
-            <li>Umbrel Home + 1 TB storage included</li>
-            <li>VIP support</li>
+            <li>Premium plug-and-play device</li>
+            <li>Silo custom server integration</li>
+            <li>Membership rewards</li>
             <li>Everything in Carbon</li>
           </ul>
           <a href="https://buy.stripe.com/4gM28q0Ho7UNglM5Kk53O03" target="_blank" rel="noopener">Choose Onyx →</a>
@@ -94,9 +95,11 @@
 
         <div class="tier">
           <div class="name">GOLD</div>
-          <div class="price">$1,299 <small>first year · renews $399/yr</small></div>
+          <div class="price">$4,999+ <small>three custom packages</small></div>
           <ul>
-            <li>Umbrel Pro + 2 TB storage included</li>
+            <li>AWOL Vision 4K home theater (200" laser TV)</li>
+            <li>ThunderBeat 5.2.2 surround sound</li>
+            <li>Mac Studio / Framework Max compute</li>
             <li>Everything in Onyx</li>
           </ul>
           <a href="https://buy.stripe.com/4gM4gy89Qa2V0mOdcM53O04" target="_blank" rel="noopener">Choose Gold →</a>
@@ -112,7 +115,7 @@
 const AMB = 'https://societyos-ambassador.societyos.workers.dev';
 // Free Onyx trial terms are Brandon's call. Set lengthDays / includes here when defined;
 // while null the page says the terms are being finalised instead of promising one.
-const TRIAL_TERMS = { lengthDays: null, includes: [] };
+const TRIAL_TERMS = { lengthDays: 7, includes: ['Silo custom server download', 'SocietyOS paid tier access', 'Discounted Onyx upgrade'] };
 
 const params = new URLSearchParams(window.location.search);
 let proof = params.get('code') || '';
