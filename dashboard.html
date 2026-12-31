@@ -215,13 +215,19 @@ body::after {
     <div class="header">
       <div>
         <div class="brand">Society<span>OS</span></div>
-        <div class="brand-sub">Command Center</div>
+        <div class="brand-sub" id="brandSub">Command Center</div>
       </div>
       <div class="header-right">
-        <div class="status"><span class="status-dot"></span> Discord Connected</div>
-        <div class="avatar">BW</div>
+        <div class="status"><span class="status-dot"></span> <span id="connStatus">Connected</span></div>
+        <div class="avatar" id="avatar">?</div>
       </div>
     </div>
+    <div id="authGate" class="stat" style="text-align:center;padding:40px 24px;margin-bottom:2rem">
+      <div class="section-title" style="margin-bottom:8px">Sign in required</div>
+      <div class="section-sub" style="margin-bottom:1.5rem">You need to be signed in to view your Command Center.</div>
+      <a href="member-signin.html" style="display:inline-block;background:var(--gold);color:#111;border-radius:9px;padding:13px 32px;font-weight:800;font-size:15px;text-decoration:none">Sign In &rarr;</a>
+    </div>
+    <div id="dashContent" style="display:none">
     <div class="section-title">Command Center</div>
     <div class="section-sub">Revenue, subscribers, and module performance &mdash; today.</div>
     <div class="tabs">
@@ -320,7 +326,29 @@ body::after {
     <div class="footer">
       <a href="index.html">&larr; SocietyOS</a> &nbsp;&middot;&nbsp; Questions: <a href="mailto:hello@societyos.world">hello@societyos.world</a>
     </div>
+    </div><!-- /dashContent -->
   </div>
 </div>
+<script>
+// Auth gate: only show dashboard content if signed in
+try {
+  var member = JSON.parse(sessionStorage.getItem('sos_member') || '{}');
+  if (member && member.token) {
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('dashContent').style.display = 'block';
+    // Set avatar initials from email
+    var email = member.email || member.username || '';
+    var initials = email ? email.split('@')[0].substring(0, 2).toUpperCase() : '??';
+    document.getElementById('avatar').textContent = initials;
+    // Set brand sub to show who is signed in
+    var name = member.name || email.split('@')[0] || 'Member';
+    document.getElementById('brandSub').textContent = name + ' \u2014 Command Center';
+  } else {
+    document.getElementById('connStatus').textContent = 'Not signed in';
+  }
+} catch(e) {
+  document.getElementById('connStatus').textContent = 'Not signed in';
+}
+</script>
 </body>
 </html>
